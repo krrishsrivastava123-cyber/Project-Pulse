@@ -1,0 +1,48 @@
+{
+    "number_of_runs": 5,
+    "base_seed": 42,
+    "statistics": {
+        "final_aware_rate": {
+            "mean": 0.9874,
+            "standard_deviation": 0.001663956129229372,
+            "minimum": 0.9855,
+            "maximum": 0.9895
+        },
+        "final_adoption_rate": {
+            "mean": 0.5787500000000001,
+            "standard_deviation": 0.002143303524935307,
+            "minimum": 0.576,
+            "maximum": 0.58125
+        },
+        "final_expression_rate": {
+            "mean": 0.13965,
+            "standard_deviation": 0.005363650808917365,
+            "minimum": 0.13325,
+            "maximum": 0.146
+        },
+        "final_sharing_rate": {
+            "mean": 0.13160000000000002,
+            "standard_deviation": 0.004692414090849191,
+            "minimum": 0.12475,
+            "maximum": 0.13575
+        },
+        "final_action_rate": {
+            "mean": 0.33740000000000003,
+            "standard_deviation": 0.008393822132973756,
+            "minimum": 0.32825,
+            "maximum": 0.35075
+        },
+        "final_mean_belief": {
+            "mean": 0.16149941578504579,
+            "standard_deviation": 0.00043922277843272466,
+            "minimum": 0.1609961837825207,
+            "maximum": 0.1619192106098376
+        },
+        "final_belief_std": {
+            "mean": 0.24894155547496868,
+            "standard_deviation": 0.0001477016783079435,
+            "minimum": 0.24879328527784014,
+            "maximum": 0.24910418220962255
+        }
+    }
+}

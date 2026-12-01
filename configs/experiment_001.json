@@ -1,0 +1,27 @@
+{
+  "experiment_id": "pulse-001-v02",
+  "population_size": 4000,
+  "initial_adopter_fraction": 0.08,
+  "network_type": "scale_free",
+  "attachment_edges": 3,
+  "social_influence": 0.6,
+  "time_steps": 100,
+  "random_seed": 42,
+  "baseline_exposure": 0.015,
+  "contact_rate": 0.8,
+  "message": {
+    "title": "A hypothetical community trend",
+    "benefit": 0.35,
+    "risk": 0.2,
+    "credibility": 0.65,
+    "ambiguity": 0.35,
+    "moral_cues": {
+      "care": 0.25,
+      "fairness": 0.35,
+      "loyalty": 0.1,
+      "authority": -0.1,
+      "sanctity": 0.0,
+      "liberty": 0.4
+    }
+  }
+}

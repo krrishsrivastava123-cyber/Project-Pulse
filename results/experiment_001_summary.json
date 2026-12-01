@@ -1,0 +1,338 @@
+{
+    "experiment_name": "experiment_001",
+    "configuration": {
+        "population_size": 4000,
+        "initial_adoption_rate": 0.08,
+        "simulation_steps": 100,
+        "random_seed": 42,
+        "network_type": "barabasi_albert",
+        "attachment_edges": 3,
+        "social_influence": 0.6,
+        "base_exposure_probability": 0.01,
+        "repeated_exposure_discount": 0.65,
+        "base_learning_rate": 0.25,
+        "evidence_strength": 1.0,
+        "expression_threshold": 0.6,
+        "sharing_threshold": 0.65,
+        "decision_weights": {
+            "cognitive": 0.25,
+            "moral": 0.2,
+            "social": 0.2,
+            "personal": 0.15,
+            "identity": 0.1,
+            "emotional": 0.1
+        }
+    },
+    "initial_metrics": {
+        "time_step": 0,
+        "population": 4000,
+        "aware_count": 320,
+        "aware_rate": 0.08,
+        "adopted_count": 320,
+        "adoption_rate": 0.08,
+        "expressed_count": 0,
+        "expression_rate": 0.0,
+        "shared_count": 0,
+        "sharing_rate": 0.0,
+        "action_count": 0,
+        "action_rate": 0.0,
+        "mean_belief": 0.08,
+        "belief_std": 0.2712931993250107,
+        "mean_uncertainty": 0.48,
+        "mean_intention": 0.08,
+        "network_average_degree": 5.9955,
+        "network_average_clustering": 0.011729045947823749,
+        "belief_polarization": 0.2712931993250107,
+        "opinion_extremity": 0.08,
+        "echo_chamber_index": 1.0,
+        "community_count": 20,
+        "community_opinion_gap": 0.04370589565152066,
+        "modularity": 0.3923737009523328,
+        "community_opinions": [
+            {
+                "community_id": 0,
+                "size": 565,
+                "mean_belief": 0.08142,
+                "adoption_rate": 0.08142
+            },
+            {
+                "community_id": 1,
+                "size": 537,
+                "mean_belief": 0.07635,
+                "adoption_rate": 0.07635
+            },
+            {
+                "community_id": 2,
+                "size": 506,
+                "mean_belief": 0.10079,
+                "adoption_rate": 0.10079
+            },
+            {
+                "community_id": 3,
+                "size": 490,
+                "mean_belief": 0.07347,
+                "adoption_rate": 0.07347
+            },
+            {
+                "community_id": 4,
+                "size": 372,
+                "mean_belief": 0.07258,
+                "adoption_rate": 0.07258
+            },
+            {
+                "community_id": 5,
+                "size": 271,
+                "mean_belief": 0.07749,
+                "adoption_rate": 0.07749
+            },
+            {
+                "community_id": 6,
+                "size": 254,
+                "mean_belief": 0.0748,
+                "adoption_rate": 0.0748
+            },
+            {
+                "community_id": 7,
+                "size": 209,
+                "mean_belief": 0.07656,
+                "adoption_rate": 0.07656
+            },
+            {
+                "community_id": 8,
+                "size": 148,
+                "mean_belief": 0.12162,
+                "adoption_rate": 0.12162
+            },
+            {
+                "community_id": 9,
+                "size": 135,
+                "mean_belief": 0.08148,
+                "adoption_rate": 0.08148
+            },
+            {
+                "community_id": 10,
+                "size": 105,
+                "mean_belief": 0.02857,
+                "adoption_rate": 0.02857
+            },
+            {
+                "community_id": 11,
+                "size": 82,
+                "mean_belief": 0.09756,
+                "adoption_rate": 0.09756
+            },
+            {
+                "community_id": 12,
+                "size": 82,
+                "mean_belief": 0.03659,
+                "adoption_rate": 0.03659
+            },
+            {
+                "community_id": 13,
+                "size": 82,
+                "mean_belief": 0.06098,
+                "adoption_rate": 0.06098
+            },
+            {
+                "community_id": 14,
+                "size": 43,
+                "mean_belief": 0.04651,
+                "adoption_rate": 0.04651
+            },
+            {
+                "community_id": 15,
+                "size": 43,
+                "mean_belief": 0.04651,
+                "adoption_rate": 0.04651
+            },
+            {
+                "community_id": 16,
+                "size": 33,
+                "mean_belief": 0.21212,
+                "adoption_rate": 0.21212
+            },
+            {
+                "community_id": 17,
+                "size": 19,
+                "mean_belief": 0.10526,
+                "adoption_rate": 0.10526
+            },
+            {
+                "community_id": 18,
+                "size": 14,
+                "mean_belief": 0.14286,
+                "adoption_rate": 0.14286
+            },
+            {
+                "community_id": 19,
+                "size": 10,
+                "mean_belief": 0.0,
+                "adoption_rate": 0.0
+            }
+        ]
+    },
+    "final_metrics": {
+        "time_step": 100,
+        "population": 4000,
+        "aware_count": 3949,
+        "aware_rate": 0.98725,
+        "adopted_count": 2329,
+        "adoption_rate": 0.58225,
+        "expressed_count": 575,
+        "expression_rate": 0.14375,
+        "shared_count": 564,
+        "sharing_rate": 0.141,
+        "action_count": 1351,
+        "action_rate": 0.33775,
+        "mean_belief": 0.1617480773687469,
+        "belief_std": 0.24886377258125544,
+        "mean_uncertainty": 0.4389797688323373,
+        "mean_intention": 0.6051363480686787,
+        "new_exposures": 0,
+        "new_adoptions": 0,
+        "new_expressions": 0,
+        "new_shares": 0,
+        "new_actions": 0,
+        "reconsiderations": 0,
+        "new_transmissions_scheduled": 0,
+        "new_transmissions_delivered": 0,
+        "network_average_degree": 5.9955,
+        "network_average_clustering": 0.011729045947823749,
+        "belief_polarization": 0.24886377258125544,
+        "opinion_extremity": 0.1617480773687469,
+        "echo_chamber_index": 1.0,
+        "community_count": 20,
+        "community_opinion_gap": 0.040927958222789974,
+        "modularity": 0.3923737009523328,
+        "community_opinions": [
+            {
+                "community_id": 0,
+                "size": 565,
+                "mean_belief": 0.1654,
+                "adoption_rate": 0.57522
+            },
+            {
+                "community_id": 1,
+                "size": 537,
+                "mean_belief": 0.15736,
+                "adoption_rate": 0.59777
+            },
+            {
+                "community_id": 2,
+                "size": 506,
+                "mean_belief": 0.1786,
+                "adoption_rate": 0.64229
+            },
+            {
+                "community_id": 3,
+                "size": 490,
+                "mean_belief": 0.15614,
+                "adoption_rate": 0.54694
+            },
+            {
+                "community_id": 4,
+                "size": 372,
+                "mean_belief": 0.15379,
+                "adoption_rate": 0.59946
+            },
+            {
+                "community_id": 5,
+                "size": 271,
+                "mean_belief": 0.1613,
+                "adoption_rate": 0.52399
+            },
+            {
+                "community_id": 6,
+                "size": 254,
+                "mean_belief": 0.15954,
+                "adoption_rate": 0.55512
+            },
+            {
+                "community_id": 7,
+                "size": 209,
+                "mean_belief": 0.15847,
+                "adoption_rate": 0.58373
+            },
+            {
+                "community_id": 8,
+                "size": 148,
+                "mean_belief": 0.19717,
+                "adoption_rate": 0.60135
+            },
+            {
+                "community_id": 9,
+                "size": 135,
+                "mean_belief": 0.16101,
+                "adoption_rate": 0.55556
+            },
+            {
+                "community_id": 10,
+                "size": 105,
+                "mean_belief": 0.11264,
+                "adoption_rate": 0.61905
+            },
+            {
+                "community_id": 11,
+                "size": 82,
+                "mean_belief": 0.18016,
+                "adoption_rate": 0.5122
+            },
+            {
+                "community_id": 12,
+                "size": 82,
+                "mean_belief": 0.12467,
+                "adoption_rate": 0.59756
+            },
+            {
+                "community_id": 13,
+                "size": 82,
+                "mean_belief": 0.1479,
+                "adoption_rate": 0.67073
+            },
+            {
+                "community_id": 14,
+                "size": 43,
+                "mean_belief": 0.13395,
+                "adoption_rate": 0.5814
+            },
+            {
+                "community_id": 15,
+                "size": 43,
+                "mean_belief": 0.11983,
+                "adoption_rate": 0.39535
+            },
+            {
+                "community_id": 16,
+                "size": 33,
+                "mean_belief": 0.28473,
+                "adoption_rate": 0.51515
+            },
+            {
+                "community_id": 17,
+                "size": 19,
+                "mean_belief": 0.19063,
+                "adoption_rate": 0.68421
+            },
+            {
+                "community_id": 18,
+                "size": 14,
+                "mean_belief": 0.21245,
+                "adoption_rate": 0.64286
+            },
+            {
+                "community_id": 19,
+                "size": 10,
+                "mean_belief": 0.08148,
+                "adoption_rate": 0.6
+            }
+        ]
+    },
+    "total_time_steps": 100,
+    "population_size": 4000,
+    "network": {
+        "nodes": 4000,
+        "edges": 11991,
+        "average_degree": 5.9955,
+        "average_clustering": 0.011729045947823749
+    }
+}

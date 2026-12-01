@@ -1,0 +1,1529 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project Pulse — Integrated 3D Dashboard</title>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
+<style>
+:root {
+  --bg:#050914;
+  --panel:rgba(7,16,32,.93);
+  --line:rgba(91,153,220,.24);
+  --text:#edf5ff;
+  --muted:#8fa9c5;
+  --cyan:#36d6ff;
+}
+
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  overflow:hidden;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Inter,Arial,sans-serif;
+}
+
+#scene { position:fixed; inset:0; }
+
+.panel {
+  position:fixed;
+  z-index:5;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:13px;
+  padding:14px;
+  backdrop-filter:blur(13px);
+  box-shadow:0 12px 40px rgba(0,0,0,.18);
+}
+
+#header {
+  top:14px;
+  left:16px;
+  right:16px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  padding:12px 16px;
+}
+
+.brand h1 {
+  margin:0;
+  font-size:19px;
+  letter-spacing:3px;
+}
+
+.brand small {
+  color:#80a5ca;
+  letter-spacing:1.2px;
+  font-size:9px;
+}
+
+.nav {
+  display:flex;
+  gap:7px;
+  flex-wrap:wrap;
+  justify-content:flex-end;
+}
+
+button,select {
+  color:var(--text);
+  background:#142b46;
+  border:1px solid #2c4b6c;
+  border-radius:7px;
+  padding:8px 11px;
+  cursor:pointer;
+  font-size:11px;
+}
+
+button:hover,button.active {
+  background:#205077;
+  border-color:#36bfe9;
+}
+
+.heading {
+  color:#78a6d4;
+  font-size:10px;
+  letter-spacing:1.7px;
+  margin-bottom:11px;
+  text-transform:uppercase;
+}
+
+#stats {
+  top:92px;
+  right:16px;
+  width:220px;
+}
+
+.stat {
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  font-size:11px;
+  margin:9px 0;
+}
+
+.stat span:first-child { color:#9eb3cc; }
+.stat span:last-child { font-weight:700; text-align:right; }
+
+#analytics {
+  top:92px;
+  left:16px;
+  width:255px;
+  max-height:calc(100vh - 220px);
+  overflow:auto;
+}
+
+.chart {
+  width:100%;
+  height:95px;
+  display:block;
+  margin:5px 0 12px;
+}
+
+#communityPanel {
+  left:16px;
+  bottom:112px;
+  width:255px;
+  max-height:180px;
+  overflow:auto;
+}
+
+.community-row {
+  display:flex;
+  justify-content:space-between;
+  font-size:10px;
+  color:#b9cde1;
+  margin:7px 0;
+}
+
+#legend {
+  left:16px;
+  bottom:112px;
+  width:180px;
+}
+
+.legend-row {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  font-size:10px;
+  color:#c0d0e3;
+  margin:8px 0;
+}
+
+.dot {
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  flex:none;
+}
+
+#controls {
+  left:50%;
+  transform:translateX(-50%);
+  bottom:14px;
+  width:min(650px,92vw);
+  padding:11px 15px;
+}
+
+.control-row {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-bottom:9px;
+}
+
+input[type=range] {
+  width:100%;
+  accent-color:var(--cyan);
+}
+
+#timelineLabels {
+  display:flex;
+  justify-content:space-between;
+  color:#8fa7c2;
+  font-size:10px;
+  margin-top:6px;
+}
+
+#inspector {
+  right:16px;
+  bottom:110px;
+  width:275px;
+  max-height:58vh;
+  overflow:auto;
+  display:none;
+}
+
+#inspector h3 {
+  margin:0 0 10px;
+  color:#4edcff;
+}
+
+#inspector p {
+  font-size:11px;
+  color:#bdcde0;
+  margin:7px 0;
+}
+
+.profile-section {
+  border-top:1px solid #253c57;
+  margin-top:11px;
+  padding-top:9px;
+}
+
+.profile-row {
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  font-size:10px;
+  margin:5px 0;
+  color:#b8cce0;
+}
+
+.profile-bar {
+  height:4px;
+  margin-top:3px;
+  background:#1e344e;
+  border-radius:4px;
+  overflow:hidden;
+}
+
+.profile-bar div {
+  height:100%;
+  background:var(--cyan);
+}
+
+#comparison {
+  top:92px;
+  left:16px;
+  width:min(570px,calc(100vw - 32px));
+  max-height:calc(100vh - 205px);
+  overflow:auto;
+  display:none;
+}
+
+#comparison .sub {
+  font-size:10px;
+  color:var(--muted);
+  line-height:1.5;
+  margin:-3px 0 13px;
+}
+
+.network-card {
+  border:1px solid rgba(91,153,220,.2);
+  border-radius:9px;
+  padding:10px;
+  margin:9px 0;
+  background:rgba(18,39,65,.55);
+}
+
+.network-title {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-size:12px;
+  font-weight:700;
+  margin-bottom:9px;
+}
+
+.metric-grid {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:7px;
+}
+
+.metric-box {
+  background:rgba(4,12,25,.55);
+  padding:7px;
+  border-radius:6px;
+}
+
+.metric-box b {
+  display:block;
+  font-size:14px;
+  color:#fff;
+}
+
+.metric-box span {
+  font-size:9px;
+  color:var(--muted);
+}
+
+.barline {
+  display:grid;
+  grid-template-columns:100px 1fr 75px;
+  gap:7px;
+  align-items:center;
+  font-size:10px;
+  margin:7px 0;
+  color:#b9cde1;
+}
+
+.track {
+  height:6px;
+  background:#1c3048;
+  border-radius:9px;
+  overflow:hidden;
+}
+
+.fill {
+  height:100%;
+  border-radius:9px;
+  background:linear-gradient(90deg,#238dff,#42e0dc);
+}
+
+#comparisonStatus {
+  font-size:10px;
+  color:#91b4d4;
+  margin-top:9px;
+}
+
+#footerNote {
+  position:fixed;
+  right:17px;
+  bottom:20px;
+  color:#708ba8;
+  font-size:9px;
+  z-index:2;
+  pointer-events:none;
+}
+
+#loading {
+  position:fixed;
+  z-index:30;
+  inset:0;
+  background:#050914;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:15px;
+}
+
+.spinner {
+  width:42px;
+  height:42px;
+  border:3px solid #1d3857;
+  border-top-color:var(--cyan);
+  border-radius:50%;
+  animation:spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform:rotate(360deg); }
+}
+
+#loadingText {
+  color:#8eaccb;
+  font-size:12px;
+  letter-spacing:1px;
+}
+
+#loadingError {
+  color:#ff8585;
+  max-width:650px;
+  white-space:pre-wrap;
+  padding:20px;
+  display:none;
+}
+
+@media(max-width:900px) {
+  #analytics { display:none; }
+  #stats { width:190px; }
+  #communityPanel { display:none; }
+}
+
+@media(max-width:620px) {
+  .brand small { display:none; }
+  .brand h1 { font-size:15px; }
+  .nav button { padding:7px; font-size:9px; }
+  #header { align-items:flex-start; }
+  #stats { top:82px; right:8px; width:170px; padding:10px; }
+  #legend { display:none; }
+  #comparison { top:150px; left:8px; width:calc(100vw - 16px); }
+  #controls { bottom:8px; }
+  #inspector { right:8px; bottom:100px; width:220px; }
+}
+</style>
+</head>
+
+<body>
+
+<div id="scene"></div>
+
+<div id="loading">
+  <div class="spinner" id="spinner"></div>
+  <div id="loadingText">INITIALISING PROJECT PULSE...</div>
+  <div id="loadingError"></div>
+</div>
+
+<header id="header" class="panel">
+  <div class="brand">
+    <h1>PROJECT PULSE</h1>
+    <small>HUMAN INFORMATION PROCESSING & SOCIAL INFLUENCE · v0.5</small>
+  </div>
+
+  <nav class="nav">
+    <button class="active" data-view="population">3D Population</button>
+    <button data-view="comparison">Experiment 002</button>
+    <button data-view="analytics">Population Analytics</button>
+  </nav>
+</header>
+
+<div id="stats" class="panel">
+  <div class="heading">Population intelligence · Exp 001</div>
+  <div class="stat"><span>Population</span><span id="population">—</span></div>
+  <div class="stat"><span>Communities</span><span id="communityCount">—</span></div>
+  <div class="stat"><span>Time step</span><span id="step">—</span></div>
+  <div class="stat"><span>Awareness</span><span id="awareness">—</span></div>
+  <div class="stat"><span>Private adoption</span><span id="adoption">—</span></div>
+  <div class="stat"><span>Expression</span><span id="expression">—</span></div>
+  <div class="stat"><span>Sharing</span><span id="sharing">—</span></div>
+  <div class="stat"><span>Action</span><span id="action">—</span></div>
+  <div class="stat"><span>Mean belief</span><span id="belief">—</span></div>
+  <div class="stat"><span>Delivered transmissions</span><span id="transmissionCount">—</span></div>
+</div>
+
+<div id="analytics" class="panel">
+  <div class="heading">Population analytics</div>
+  <div class="stat"><span>Belief dispersion</span><span id="dispersion">—</span></div>
+  <div class="stat"><span>Opinion extremity</span><span id="extremity">—</span></div>
+  <div class="stat"><span>Community opinion gap</span><span id="communityGap">—</span></div>
+  <div class="stat"><span>Network modularity</span><span id="modularity">—</span></div>
+
+  <div class="heading">Belief distribution</div>
+  <canvas id="beliefChart" class="chart"></canvas>
+
+  <div class="heading">Adoption over time</div>
+  <canvas id="trendChart" class="chart"></canvas>
+
+  <div class="heading">Behavioural outcomes · current step</div>
+  <canvas id="outcomeChart" class="chart"></canvas>
+</div>
+
+<div id="comparison" class="panel">
+  <div class="heading">Experiment 002 · Network structure comparison</div>
+  <div class="sub">
+    Actual exported results from experiment_002_comparison.csv.
+    Values are outcome proportions from the 4,000-agent, 100-step comparison run.
+  </div>
+
+  <div id="networkCards">
+    <div class="sub">Loading Experiment 002 results…</div>
+  </div>
+
+  <div class="heading" style="margin-top:14px">Outcome leaders</div>
+  <div id="leaderList"></div>
+  <div id="comparisonStatus">Waiting for Experiment 002 CSV…</div>
+</div>
+
+<div id="communityPanel" class="panel">
+  <div class="heading">Community opinions</div>
+  <div id="communityList"></div>
+</div>
+
+<div id="legend" class="panel">
+  <div class="heading">Agent states</div>
+  <div class="legend-row"><span class="dot" style="background:#64748b"></span>Unaware</div>
+  <div class="legend-row"><span class="dot" style="background:#38a5ff"></span>Aware</div>
+  <div class="legend-row"><span class="dot" style="background:#38e58c"></span>Private adoption</div>
+  <div class="legend-row"><span class="dot" style="background:#bd80ff"></span>Public expression</div>
+  <div class="legend-row"><span class="dot" style="background:#36e6e0"></span>Information sharing</div>
+  <div class="legend-row"><span class="dot" style="background:#ff9c48"></span>Action</div>
+</div>
+
+<div id="inspector" class="panel">
+  <h3 id="agentTitle">Agent</h3>
+  <p id="agentStatus"></p>
+  <p id="agentBelief"></p>
+  <p id="agentUncertainty"></p>
+  <p id="agentExposure"></p>
+  <p id="agentIntention"></p>
+
+  <div class="profile-section">
+    <div class="heading">Personality profile</div>
+    <div id="traitList"></div>
+  </div>
+
+  <div class="profile-section">
+    <div class="heading">Moral values</div>
+    <div id="moralList"></div>
+  </div>
+
+  <div class="profile-section">
+    <div class="heading">Source trust</div>
+    <div id="trustList"></div>
+  </div>
+
+  <button id="closeInspector">Close agent</button>
+</div>
+
+<div id="controls" class="panel">
+  <div class="control-row">
+    <button id="playButton">⏸ Pause</button>
+    <button id="resetButton">↺ Reset</button>
+    <button id="rotationButton">Rotation: ON</button>
+
+    <select id="speed">
+      <option value="1">1× Speed</option>
+      <option value="2">2× Speed</option>
+      <option value="4">4× Speed</option>
+      <option value="8">8× Speed</option>
+    </select>
+  </div>
+
+  <input type="range" id="timeline" min="0" value="0">
+
+  <div id="timelineLabels">
+    <span>START</span>
+    <span id="currentStep">STEP 0</span>
+    <span>END</span>
+  </div>
+</div>
+
+<div id="footerNote">
+  Drag to rotate · Scroll to zoom · Click an agent to inspect
+</div>
+
+<script type="module">
+
+const $ = id => document.getElementById(id);
+
+const loading = $("loading");
+const loadingText = $("loadingText");
+const loadingError = $("loadingError");
+const spinner = $("spinner");
+
+function fail(error) {
+  console.error(error);
+  spinner.style.display = "none";
+  loadingText.textContent = "INITIALISATION FAILED";
+  loadingError.style.display = "block";
+  loadingError.textContent = String(error?.stack || error);
+}
+
+function pct(v) {
+  return (Number(v || 0) * 100).toFixed(1) + "%";
+}
+
+function num(v, d = 3) {
+  return Number.isFinite(Number(v)) ? Number(v).toFixed(d) : "—";
+}
+
+try {
+
+  loadingText.textContent = "LOADING THREE.JS...";
+
+  const THREE = await import("three");
+
+  const { OrbitControls } = await import(
+    "three/addons/controls/OrbitControls.js"
+  );
+
+  loadingText.textContent = "LOADING POPULATION DATA...";
+
+  const response = await fetch("./results/pulse_3d_data.json");
+
+  if (!response.ok) {
+    throw new Error(
+      "Could not load results/pulse_3d_data.json. Run python visualize_3d.py first."
+    );
+  }
+
+  const data = await response.json();
+
+  const population = data.population_size;
+  const positions = data.positions;
+  const edges = data.edges || [];
+  const frames = data.frames || [];
+  const transmissions = data.transmissions || [];
+  const profiles = data.agent_profiles || [];
+
+  if (!population || !frames.length || positions?.length !== population) {
+    throw new Error("Simulation export is incomplete or inconsistent.");
+  }
+
+  const totalSteps = frames.length - 1;
+
+  $("population").textContent = population.toLocaleString();
+  $("communityCount").textContent = data.community_count ?? "—";
+  $("timeline").max = totalSteps;
+
+  // THREE.JS SCENE
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x050914);
+  scene.fog = new THREE.FogExp2(0x050914, 0.0035);
+
+  const camera = new THREE.PerspectiveCamera(
+    55, innerWidth / innerHeight, 0.1, 1000
+  );
+
+  camera.position.set(0, 12, 78);
+
+  const renderer = new THREE.WebGLRenderer({
+    antialias: true,
+    powerPreference: "high-performance"
+  });
+
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+  $("scene").appendChild(renderer.domElement);
+
+  const controls = new OrbitControls(camera, renderer.domElement);
+
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.045;
+  controls.minDistance = 30;
+  controls.maxDistance = 170;
+  controls.autoRotate = true;
+  controls.autoRotateSpeed = 0.22;
+
+  scene.add(new THREE.AmbientLight(0xffffff, 1.2));
+
+  const light1 = new THREE.PointLight(0x3d9cff, 3, 180);
+  light1.position.set(25, 30, 30);
+  scene.add(light1);
+
+  const light2 = new THREE.PointLight(0x8956ff, 2, 180);
+  light2.position.set(-30, -25, -30);
+  scene.add(light2);
+
+  // BACKGROUND STARS
+
+  const starPositions = [];
+
+  for (let i = 0; i < 1200; i++) {
+    starPositions.push(
+      (Math.random() - 0.5) * 300,
+      (Math.random() - 0.5) * 300,
+      (Math.random() - 0.5) * 300
+    );
+  }
+
+  const starGeo = new THREE.BufferGeometry();
+
+  starGeo.setAttribute(
+    "position",
+    new THREE.Float32BufferAttribute(starPositions, 3)
+  );
+
+  const stars = new THREE.Points(
+    starGeo,
+    new THREE.PointsMaterial({
+      color: 0x718db1,
+      size: 0.23,
+      transparent: true,
+      opacity: 0.55
+    })
+  );
+
+  scene.add(stars);
+
+  // AGENT POPULATION
+
+  const bubbleGeo = new THREE.SphereGeometry(0.24, 8, 8);
+
+  const bubbleMat = new THREE.MeshStandardMaterial({
+    roughness: 0.3,
+    metalness: 0.08,
+    emissive: 0x101820
+  });
+
+  const bubbles = new THREE.InstancedMesh(
+    bubbleGeo, bubbleMat, population
+  );
+
+  bubbles.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+
+  bubbles.instanceColor = new THREE.InstancedBufferAttribute(
+    new Float32Array(population * 3), 3
+  );
+
+  bubbles.frustumCulled = false;
+  scene.add(bubbles);
+
+  const dummy = new THREE.Object3D();
+
+  const stateColors = [
+    "#64748b",
+    "#38a5ff",
+    "#38e58c",
+    "#bd80ff",
+    "#36e6e0",
+    "#ff9c48"
+  ].map(c => new THREE.Color(c));
+
+  const stateNames = [
+    "Unaware",
+    "Aware",
+    "Privately adopted",
+    "Publicly expressed",
+    "Information sharing",
+    "Performed action"
+  ];
+
+  const tempColor = new THREE.Color();
+
+  // NETWORK CONNECTIONS
+
+  const linePositions = [];
+
+  for (const [u, v] of edges) {
+    const a = positions[u];
+    const b = positions[v];
+
+    if (a && b) {
+      linePositions.push(...a, ...b);
+    }
+  }
+
+  const lineGeo = new THREE.BufferGeometry();
+
+  lineGeo.setAttribute(
+    "position",
+    new THREE.Float32BufferAttribute(linePositions, 3)
+  );
+
+  const networkLines = new THREE.LineSegments(
+    lineGeo,
+    new THREE.LineBasicMaterial({
+      color: 0x294765,
+      transparent: true,
+      opacity: 0.17
+    })
+  );
+
+  scene.add(networkLines);
+
+  // TRANSMISSION PARTICLES
+
+  const particleCapacity = Math.max(
+    1,
+    Math.min(transmissions.length, 2000)
+  );
+
+  const particleGeo = new THREE.BufferGeometry();
+
+  particleGeo.setAttribute(
+    "position",
+    new THREE.BufferAttribute(
+      new Float32Array(particleCapacity * 3), 3
+    )
+  );
+
+  const particleMat = new THREE.PointsMaterial({
+    color: 0x45f4ff,
+    size: 0.65,
+    transparent: true,
+    opacity: 0.95,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  });
+
+  const particleSystem = new THREE.Points(
+    particleGeo, particleMat
+  );
+
+  particleSystem.frustumCulled = false;
+  scene.add(particleSystem);
+
+  let activeTransmissions = [];
+  let currentFrame = 0;
+  let playing = true;
+  let speed = 1;
+  let rotationEnabled = true;
+  let selectedAgent = -1;
+  let lastStepTime = performance.now();
+  let stepDuration = 500;
+
+  function updateParticles(progress) {
+
+    const attr = particleGeo.attributes.position;
+
+    const count = Math.min(
+      activeTransmissions.length, particleCapacity
+    );
+
+    for (let i = 0; i < count; i++) {
+
+      const ev = activeTransmissions[i];
+
+      const from = positions[ev.sender_id];
+      const to = positions[ev.receiver_id];
+
+      if (!from || !to) continue;
+
+      const t = Math.max(0, Math.min(1, progress));
+      const arc = Math.sin(t * Math.PI) * 1.4;
+
+      attr.setXYZ(
+        i,
+        from[0] + (to[0] - from[0]) * t,
+        from[1] + (to[1] - from[1]) * t + arc,
+        from[2] + (to[2] - from[2]) * t
+      );
+    }
+
+    for (let i = count; i < particleCapacity; i++) {
+      attr.setXYZ(i, 0, -10000, 0);
+    }
+
+    attr.needsUpdate = true;
+    particleGeo.setDrawRange(0, count);
+  }
+
+  // AGENT INSPECTOR
+
+  function makeProfileRows(id, values) {
+
+    const container = $(id);
+    container.innerHTML = "";
+
+    if (!values || !Object.keys(values).length) {
+      container.textContent = "No recorded values";
+      return;
+    }
+
+    for (const [name, raw] of Object.entries(values)) {
+
+      const value = Math.max(0, Math.min(1, Number(raw) || 0));
+
+      const row = document.createElement("div");
+      const label = document.createElement("div");
+
+      label.className = "profile-row";
+
+      const ns = document.createElement("span");
+      const vs = document.createElement("span");
+
+      ns.textContent = name.replaceAll("_", " ");
+      vs.textContent = value.toFixed(2);
+
+      label.append(ns, vs);
+
+      const bar = document.createElement("div");
+      bar.className = "profile-bar";
+
+      const fill = document.createElement("div");
+      fill.style.width = value * 100 + "%";
+
+      bar.append(fill);
+      row.append(label, bar);
+      container.append(row);
+    }
+  }
+
+  function inspectAgent(id) {
+
+    selectedAgent = id;
+
+    const f = frames[currentFrame];
+    const p = profiles[id] || {};
+    const s = f.statuses[id] || 0;
+
+    $("agentTitle").textContent = "AGENT #" + id;
+    $("agentStatus").textContent = "State: " + stateNames[s];
+    $("agentBelief").textContent = "Belief: " + num(f.beliefs[id], 4);
+    $("agentUncertainty").textContent =
+      "Uncertainty: " + num(f.uncertainties[id], 4);
+    $("agentExposure").textContent =
+      "Exposure count: " + f.exposure_counts[id];
+    $("agentIntention").textContent =
+      "Intention: " + num(f.intentions[id], 4);
+
+    makeProfileRows("traitList", p.traits);
+    makeProfileRows("moralList", p.moral_values);
+    makeProfileRows("trustList", p.source_trust);
+
+    $("inspector").style.display = "block";
+
+    updateFrame(currentFrame);
+  }
+
+  $("closeInspector").onclick = () => {
+    selectedAgent = -1;
+    $("inspector").style.display = "none";
+    updateFrame(currentFrame);
+  };
+
+  // MOUSE SELECTION
+
+  const raycaster = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+
+  renderer.domElement.addEventListener("click", e => {
+
+    const r = renderer.domElement.getBoundingClientRect();
+
+    pointer.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+    pointer.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+
+    raycaster.setFromCamera(pointer, camera);
+
+    const hits = raycaster.intersectObject(bubbles);
+
+    if (hits.length) {
+      inspectAgent(hits[0].instanceId);
+    }
+  });
+
+  // CHARTS
+
+  function drawCanvas(id, draw) {
+
+    const c = $(id);
+    const ctx = c.getContext("2d");
+
+    const w = c.clientWidth;
+    const h = c.clientHeight;
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+
+    c.width = Math.max(1, Math.floor(w * dpr));
+    c.height = Math.max(1, Math.floor(h * dpr));
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    draw(ctx, w, h);
+  }
+
+  function drawBeliefChart(beliefs) {
+
+    drawCanvas("beliefChart", (ctx, w, h) => {
+
+      const bins = Array(20).fill(0);
+
+      for (const b of beliefs) {
+        const ix = Math.min(
+          19,
+          Math.floor((Math.max(-1, Math.min(1, b)) + 1) * 10)
+        );
+
+        bins[ix]++;
+      }
+
+      const max = Math.max(1, ...bins);
+      const bw = w / 20;
+
+      bins.forEach((v, i) => {
+
+        ctx.fillStyle = "#38bdf8";
+
+        const bh = v / max * (h - 8);
+
+        ctx.fillRect(
+          i * bw + 1,
+          h - bh,
+          bw - 2,
+          bh
+        );
+      });
+    });
+  }
+
+  function drawTrendChart() {
+
+    drawCanvas("trendChart", (ctx, w, h) => {
+
+      const vals = frames
+        .slice(0, currentFrame + 1)
+        .map(f => Number(f.metrics?.adoption_rate || 0));
+
+      if (vals.length < 2) return;
+
+      ctx.strokeStyle = "#38e58c";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+
+      vals.forEach((v, i) => {
+
+        const x = i / Math.max(1, totalSteps) * w;
+        const y = h - v * h;
+
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+
+      ctx.stroke();
+    });
+  }
+
+  function drawOutcomeChart(m) {
+
+    drawCanvas("outcomeChart", (ctx, w, h) => {
+
+      const vals = [
+        ["Aware", m.aware_rate, "#38a5ff"],
+        ["Adopt", m.adoption_rate, "#38e58c"],
+        ["Express", m.expression_rate, "#bd80ff"],
+        ["Share", m.sharing_rate, "#36e6e0"],
+        ["Action", m.action_rate, "#ff9c48"]
+      ];
+
+      const gap = 7;
+      const bw = (w - gap * 4) / 5;
+
+      vals.forEach(([label, val, color], i) => {
+
+        const x = i * (bw + gap);
+        const v = Math.max(0, Math.min(1, Number(val) || 0));
+        const bh = v * (h - 20);
+
+        ctx.fillStyle = color;
+        ctx.fillRect(x, h - bh - 14, bw, bh);
+
+        ctx.fillStyle = "#a9bfd6";
+        ctx.font = "9px Arial";
+        ctx.textAlign = "center";
+        ctx.fillText(label, x + bw / 2, h - 2);
+      });
+    });
+  }
+
+  // COMMUNITY PANEL
+
+  function updateCommunityPanel(m) {
+
+    const list = $("communityList");
+    list.innerHTML = "";
+
+    const arr = m.community_opinions || [];
+
+    for (const c of arr.slice(0, 8)) {
+
+      const row = document.createElement("div");
+      row.className = "community-row";
+
+      const a = document.createElement("span");
+      const b = document.createElement("span");
+
+      a.textContent = `Community ${c.community_id} (${c.size})`;
+      b.textContent = num(c.mean_belief, 2);
+
+      row.append(a, b);
+      list.append(row);
+    }
+
+    if (!arr.length) {
+      list.textContent = "No community data available.";
+    }
+  }
+
+  // UPDATE SIMULATION FRAME
+
+  function updateFrame(index) {
+
+    currentFrame = Math.max(0, Math.min(totalSteps, index));
+
+    const f = frames[currentFrame];
+
+    for (let i = 0; i < population; i++) {
+
+      const status = f.statuses[i] || 0;
+      const belief = f.beliefs[i] || 0;
+      const pos = positions[i];
+
+      tempColor.copy(stateColors[status] || stateColors[0]);
+
+      tempColor.multiplyScalar(
+        0.65 + Math.min(Math.abs(belief), 1) * 0.55
+      );
+
+      bubbles.setColorAt(i, tempColor);
+
+      dummy.position.set(pos[0], pos[1], pos[2]);
+
+      dummy.scale.setScalar(i === selectedAgent ? 1.9 : 1);
+
+      dummy.updateMatrix();
+      bubbles.setMatrixAt(i, dummy.matrix);
+    }
+
+    bubbles.instanceMatrix.needsUpdate = true;
+    bubbles.instanceColor.needsUpdate = true;
+
+    const m = f.metrics || {};
+
+    $("step").textContent = f.time_step;
+    $("awareness").textContent = pct(m.aware_rate);
+    $("adoption").textContent = pct(m.adoption_rate);
+    $("expression").textContent = pct(m.expression_rate);
+    $("sharing").textContent = pct(m.sharing_rate);
+    $("action").textContent = pct(m.action_rate);
+    $("belief").textContent = num(m.mean_belief);
+
+    $("dispersion").textContent =
+      num(m.belief_polarization ?? m.belief_dispersion);
+
+    $("extremity").textContent = num(m.opinion_extremity);
+    $("communityGap").textContent = num(m.community_opinion_gap);
+    $("modularity").textContent = num(m.modularity);
+
+    const delivered = transmissions.filter(
+      ev => ev.status === "delivered" &&
+      Number(ev.delivered_step) <= currentFrame
+    ).length;
+
+    $("transmissionCount").textContent = delivered.toLocaleString();
+
+    $("currentStep").textContent =
+      `STEP ${currentFrame} / ${totalSteps}`;
+
+    $("timeline").value = currentFrame;
+
+    // Animate actual delivered transmissions at this frame.
+    activeTransmissions = transmissions.filter(
+      ev => ev.status === "delivered" &&
+      Number(ev.delivered_step) === currentFrame
+    ).slice(0, particleCapacity);
+
+    lastStepTime = performance.now();
+
+    drawBeliefChart(f.beliefs);
+    drawTrendChart();
+    drawOutcomeChart(m);
+    updateCommunityPanel(m);
+
+    if (selectedAgent >= 0) {
+
+      $("agentBelief").textContent =
+        "Belief: " + num(f.beliefs[selectedAgent], 4);
+
+      $("agentUncertainty").textContent =
+        "Uncertainty: " + num(f.uncertainties[selectedAgent], 4);
+
+      $("agentExposure").textContent =
+        "Exposure count: " + f.exposure_counts[selectedAgent];
+
+      $("agentIntention").textContent =
+        "Intention: " + num(f.intentions[selectedAgent], 4);
+    }
+
+    updateParticles(0);
+  }
+
+  // EXPERIMENT 002 CSV READER
+
+  function parseCSV(text) {
+
+    const rows = [];
+    let row = [];
+    let field = "";
+    let quoted = false;
+
+    for (let i = 0; i < text.length; i++) {
+
+      const c = text[i];
+
+      if (quoted) {
+
+        if (c === '"' && text[i + 1] === '"') {
+          field += '"';
+          i++;
+        } else if (c === '"') {
+          quoted = false;
+        } else {
+          field += c;
+        }
+
+      } else if (c === '"') {
+        quoted = true;
+      } else if (c === ",") {
+        row.push(field);
+        field = "";
+      } else if (c === "\n") {
+        row.push(field.replace(/\r$/, ""));
+
+        if (row.some(x => x.trim())) rows.push(row);
+
+        row = [];
+        field = "";
+      } else {
+        field += c;
+      }
+    }
+
+    row.push(field.replace(/\r$/, ""));
+
+    if (row.some(x => x.trim())) rows.push(row);
+
+    if (rows.length < 2) return [];
+
+    const headers = rows[0].map(x => x.trim());
+
+    return rows.slice(1).map(r =>
+      Object.fromEntries(
+        headers.map((h, i) => [h, (r[i] ?? "").trim()])
+      )
+    );
+  }
+
+  function renderComparison(rows) {
+
+    const host = $("networkCards");
+    const leaders = $("leaderList");
+
+    host.innerHTML = "";
+    leaders.innerHTML = "";
+
+    if (!rows.length) {
+      host.textContent = "No rows found in the Experiment 002 CSV.";
+      return;
+    }
+
+    const metrics = [
+      ["Awareness", "awareness"],
+      ["Private adoption", "private_adoption"],
+      ["Public expression", "public_expression"],
+      ["Information sharing", "information_sharing"],
+      ["Action", "action"]
+    ];
+
+    const colors = {
+      random: "#38a5ff",
+      small_world: "#38e58c",
+      scale_free: "#bd80ff"
+    };
+
+    const best = {};
+
+    for (const [label, key] of metrics) {
+      best[key] = rows.reduce(
+        (a, b) => Number(b[key]) > Number(a[key]) ? b : a,
+        rows[0]
+      );
+    }
+
+    for (const row of rows) {
+
+      const name = (row.network || "unknown")
+        .replaceAll("_", " ")
+        .replace(/\b\w/g, c => c.toUpperCase());
+
+      const card = document.createElement("div");
+      card.className = "network-card";
+
+      const title = document.createElement("div");
+      title.className = "network-title";
+
+      const t = document.createElement("span");
+      t.textContent = name;
+
+      const badge = document.createElement("span");
+      badge.style.color = colors[row.network] || "#fff";
+      badge.textContent = "●";
+
+      title.append(t, badge);
+      card.append(title);
+
+      const grid = document.createElement("div");
+      grid.className = "metric-grid";
+
+      [
+        ["Awareness", row.awareness],
+        ["Adoption", row.private_adoption],
+        ["Expression", row.public_expression],
+        ["Sharing", row.information_sharing],
+        ["Action", row.action],
+        ["Clustering", row.average_clustering]
+      ].forEach(([label, value]) => {
+
+        const box = document.createElement("div");
+        box.className = "metric-box";
+
+        const b = document.createElement("b");
+        const v = Number(value);
+
+        b.textContent = label === "Clustering"
+          ? v.toFixed(3)
+          : (v * 100).toFixed(2) + "%";
+
+        const s = document.createElement("span");
+        s.textContent = label;
+
+        box.append(b, s);
+        grid.append(box);
+      });
+
+      card.append(grid);
+
+      [
+        ["Belief dispersion", row.belief_dispersion, 0.5],
+        ["Belief assortativity", row.belief_assortativity, 1]
+      ].forEach(([label, value, scale]) => {
+
+        const line = document.createElement("div");
+        line.className = "barline";
+
+        const l = document.createElement("span");
+        l.textContent = label;
+
+        const track = document.createElement("div");
+        track.className = "track";
+
+        const fill = document.createElement("div");
+        fill.className = "fill";
+
+        fill.style.width =
+          Math.max(0, Math.min(1, Math.abs(Number(value)) / scale)) * 100 + "%";
+
+        track.append(fill);
+
+        const val = document.createElement("span");
+        val.textContent = Number(value).toFixed(4);
+
+        line.append(l, track, val);
+        card.append(line);
+      });
+
+      host.append(card);
+    }
+
+    for (const [label, key] of metrics) {
+
+      const winner = best[key];
+
+      const line = document.createElement("div");
+      line.className = "barline";
+
+      const l = document.createElement("span");
+      l.textContent = label;
+
+      const track = document.createElement("div");
+      track.className = "track";
+
+      const fill = document.createElement("div");
+      fill.className = "fill";
+
+      fill.style.width = Number(winner[key]) * 100 + "%";
+
+      track.append(fill);
+
+      const v = document.createElement("span");
+      v.textContent = winner.network.replaceAll("_", " ");
+
+      line.append(l, track, v);
+      leaders.append(line);
+    }
+
+    $("comparisonStatus").textContent =
+      "Loaded " + rows.length +
+      " network records from Experiment 002 CSV. Single-seed exploratory comparison.";
+  }
+
+  async function loadComparison() {
+
+    try {
+
+      const r = await fetch(
+        "./results/experiment_002/experiment_002_comparison.csv"
+      );
+
+      if (!r.ok) throw new Error("HTTP " + r.status);
+
+      renderComparison(parseCSV(await r.text()));
+
+    } catch (err) {
+
+      $("comparisonStatus").textContent =
+        "Experiment 002 CSV not loaded: " + err.message +
+        ". Check the path and start the server from the project root.";
+
+      $("networkCards").innerHTML =
+        '<div class="sub">The 3D population remains available. Ensure results/experiment_002/experiment_002_comparison.csv exists.</div>';
+    }
+  }
+
+  // DASHBOARD NAVIGATION
+
+  function setView(view) {
+
+    $("comparison").style.display =
+      view === "comparison" ? "block" : "none";
+
+    $("analytics").style.display =
+      view === "analytics" ? "block" : "none";
+
+    $("legend").style.display =
+      view === "population" ? "block" : "none";
+
+    $("communityPanel").style.display =
+      view === "population" ? "block" : "none";
+
+    $("stats").style.display =
+      view === "comparison" ? "none" : "block";
+
+    document.querySelectorAll("[data-view]").forEach(b =>
+      b.classList.toggle("active", b.dataset.view === view)
+    );
+  }
+
+  document.querySelectorAll("[data-view]").forEach(b =>
+    b.addEventListener("click", () => setView(b.dataset.view))
+  );
+
+  // CONTROLS
+
+  $("playButton").onclick = () => {
+
+    playing = !playing;
+
+    $("playButton").textContent =
+      playing ? "⏸ Pause" : "▶ Play";
+
+    lastStepTime = performance.now();
+  };
+
+  $("resetButton").onclick = () => {
+
+    playing = false;
+    $("playButton").textContent = "▶ Play";
+
+    selectedAgent = -1;
+    $("inspector").style.display = "none";
+
+    updateFrame(0);
+  };
+
+  $("rotationButton").onclick = e => {
+
+    rotationEnabled = !rotationEnabled;
+    controls.autoRotate = rotationEnabled;
+
+    e.target.textContent =
+      "Rotation: " + (rotationEnabled ? "ON" : "OFF");
+  };
+
+  $("speed").onchange = e => {
+    speed = Number(e.target.value);
+    stepDuration = 500 / speed;
+  };
+
+  $("timeline").oninput = () => {
+
+    playing = false;
+    $("playButton").textContent = "▶ Play";
+
+    updateFrame(Number($("timeline").value));
+  };
+
+  // ANIMATION LOOP
+
+  function animate(timestamp) {
+
+    requestAnimationFrame(animate);
+
+    if (playing && timestamp - lastStepTime >= stepDuration) {
+
+      if (currentFrame < totalSteps) {
+        updateFrame(currentFrame + 1);
+      } else {
+        playing = false;
+        $("playButton").textContent = "▶ Play";
+      }
+
+      lastStepTime = timestamp;
+    }
+
+    const progress = playing
+      ? Math.min(1, (timestamp - lastStepTime) / stepDuration)
+      : 0;
+
+    updateParticles(progress);
+
+    controls.update();
+    stars.rotation.y += 0.00006;
+
+    renderer.render(scene, camera);
+  }
+
+  addEventListener("resize", () => {
+
+    camera.aspect = innerWidth / innerHeight;
+    camera.updateProjectionMatrix();
+
+    renderer.setSize(innerWidth, innerHeight);
+  });
+
+  await loadComparison();
+
+  updateFrame(0);
+
+  loading.style.display = "none";
+
+  animate(performance.now());
+
+  console.log("PROJECT PULSE INTEGRATED DASHBOARD READY", {
+    population,
+    edges: edges.length,
+    communities: data.community_count,
+    frames: frames.length,
+    transmissions: transmissions.length
+  });
+
+} catch (error) {
+  fail(error);
+}
+
+</script>
+</body>
+</html>

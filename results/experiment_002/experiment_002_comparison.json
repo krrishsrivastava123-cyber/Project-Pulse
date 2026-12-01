@@ -1,0 +1,101 @@
+{
+    "experiment": "Experiment 002",
+    "title": "Network Structure Comparison",
+    "configuration": {
+        "population_size": 4000,
+        "initial_adoption_rate": 0.08,
+        "simulation_steps": 100,
+        "social_influence": 0.6,
+        "base_exposure_probability": 0.01,
+        "random_seed": 42
+    },
+    "network_design": {
+        "random": {
+            "model": "Erdos-Renyi",
+            "target_average_degree": 6
+        },
+        "small_world": {
+            "model": "Watts-Strogatz",
+            "neighbours": 6,
+            "rewiring_probability": 0.1
+        },
+        "scale_free": {
+            "model": "Barabasi-Albert",
+            "attachment_edges": 3
+        }
+    },
+    "metric_definitions": {
+        "belief_dispersion": "Standard deviation of individual agent beliefs.",
+        "belief_assortativity": "Categorical assortativity of positive, neutral, and negative belief groups across network edges. This measures belief-category homophily and is not definitive proof of an echo chamber.",
+        "community_opinion_gap": "Standard deviation of mean beliefs across detected network communities."
+    },
+    "results": [
+        {
+            "network": "random",
+            "population": 4000,
+            "simulation_steps": 100,
+            "awareness": 0.98725,
+            "private_adoption": 0.57675,
+            "public_expression": 0.1325,
+            "information_sharing": 0.13975,
+            "action": 0.329,
+            "mean_belief": 0.1617686830161831,
+            "belief_dispersion": 0.24885709612488582,
+            "belief_min": 0.0,
+            "belief_max": 1.0,
+            "average_degree": 5.9195,
+            "average_clustering": 0.0015737942612942613,
+            "network_density": 0.0014802450612653164,
+            "connected_components": 10,
+            "belief_assortativity": 0.00577756916980953,
+            "community_count": 25,
+            "community_opinion_gap": 0.06394016734913398,
+            "modularity": 0.38771819648753364
+        },
+        {
+            "network": "small_world",
+            "population": 4000,
+            "simulation_steps": 100,
+            "awareness": 0.99425,
+            "private_adoption": 0.57925,
+            "public_expression": 0.1305,
+            "information_sharing": 0.1285,
+            "action": 0.3395,
+            "mean_belief": 0.1624124664767528,
+            "belief_dispersion": 0.24857004063950847,
+            "belief_min": 0.0,
+            "belief_max": 1.0,
+            "average_degree": 6.0,
+            "average_clustering": 0.4462224206349206,
+            "network_density": 0.0015003750937734434,
+            "connected_components": 1,
+            "belief_assortativity": 0.03709362264637371,
+            "community_count": 13,
+            "community_opinion_gap": 0.02809129645664251,
+            "modularity": 0.7885901975212002
+        },
+        {
+            "network": "scale_free",
+            "population": 4000,
+            "simulation_steps": 100,
+            "awareness": 0.98725,
+            "private_adoption": 0.58225,
+            "public_expression": 0.14375,
+            "information_sharing": 0.141,
+            "action": 0.33775,
+            "mean_belief": 0.1617480773687469,
+            "belief_dispersion": 0.24886377258125544,
+            "belief_min": 0.0,
+            "belief_max": 1.0,
+            "average_degree": 5.9955,
+            "average_clustering": 0.011729045947823749,
+            "network_density": 0.0014992498124531133,
+            "connected_components": 1,
+            "belief_assortativity": -0.0015872479500736731,
+            "community_count": 20,
+            "community_opinion_gap": 0.040927958222789974,
+            "modularity": 0.3923737009523328
+        }
+    ],
+    "interpretation_note": "These are synthetic simulation results, not empirical predictions of real human populations. Results from one random seed are exploratory and should not be treated as statistically conclusive."
+}

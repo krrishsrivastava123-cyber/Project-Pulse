@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "project-pulse"
+version = "0.2.0"
+description = "Agent-based model of social influence and heterogeneous decision-making"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24", "networkx>=3.1"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.4"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
